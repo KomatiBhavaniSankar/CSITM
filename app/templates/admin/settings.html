@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}{% from "admin/_icons.html" import icon %}
+{% macro pair(prefix, n, u) %}<div class="row-item link-row"><input class="f-input" name="{{ prefix }}_name" value="{{ n }}" placeholder="Label"><input class="f-input" name="{{ prefix }}_url" value="{{ u }}" placeholder="https://"><button type="button" class="btn btn--sm btn--danger" data-row-remove>Remove</button></div>{% endmacro %}
+{% block title %}Footer and links{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Footer and links</h1><p>Contact details and links shown in the footer of every page.</p></div></div>
+<form method="post" data-track>
+  <section class="card">
+    <h2 class="card__title" style="margin-bottom:16px">Centre details</h2>
+    <div class="f-grid">
+    {% for k, label in [('name','Centre name (full)'),('short_name','Short name'),('institute','Institute'),('tagline','Tagline (footer, page descriptions)'),
+                        ('email','Email'),('phone','Phone'),('switchboard','Extra contact line'),('address','Address'),('footer_note','Bottom-right footer text')] %}
+      <label class="f-field">{{ label }}<input class="f-input" name="{{ k }}" value="{{ site[k] }}"></label>{% endfor %}
+    </div>
+  </section>
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">IIMB links</h2><span class="card__hint">Footer column</span></div>
+    <div class="rows rows--compact" id="links">{% for n, u in site.iimb_links.items() %}{{ pair('link', n, u) }}{% endfor %}</div>
+    <template id="links-tpl">{{ pair('link', '', '') }}</template>
+    <div style="margin-top:12px"><button type="button" class="btn btn--sm" onclick="admAdd('links')">{{ icon('plus') }}Add link</button></div>
+  </section>
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Social media</h2><span class="card__hint">Shown under the footer tagline when present</span></div>
+    <div class="rows rows--compact" id="socials">{% for n, u in site.socials.items() %}{{ pair('social', n, u) }}{% endfor %}</div>
+    <template id="socials-tpl">{{ pair('social', '', '') }}</template>
+    <div style="margin-top:12px"><button type="button" class="btn btn--sm" onclick="admAdd('socials')">{{ icon('plus') }}Add social link</button></div>
+  </section>
+  <div class="form-bar"><button class="btn btn--red" type="submit">{{ icon('check') }}Save changes</button></div>
+</form>
+{% endblock %}

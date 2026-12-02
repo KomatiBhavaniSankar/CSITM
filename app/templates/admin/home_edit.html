@@ -1,0 +1,99 @@
+{% extends "admin/base.html" %}{% from "admin/_fields.html" import image_field %}{% from "admin/_icons.html" import icon %}
+{% macro step(s) %}
+<div class="row-item">
+  <div class="row-item__head"><span class="row-item__label">Item</span>
+    <button type="button" class="btn btn--sm btn--icon" data-row-up aria-label="Move up">↑</button>
+    <button type="button" class="btn btn--sm btn--icon" data-row-down aria-label="Move down">↓</button>
+    <button type="button" class="btn btn--sm btn--danger" data-row-remove>Remove</button></div>
+  <div class="f-grid">
+    <label class="f-field">Title<input class="f-input" name="step_title" value="{{ s.title }}" placeholder="e.g. Training"></label>
+    <label class="f-field">Text<textarea class="f-input" name="step_body" rows="2">{{ s.body }}</textarea></label>
+  </div>
+</div>
+{% endmacro %}
+{% macro recent(r) %}
+<div class="row-item">
+  <div class="row-item__head"><span class="row-item__label">Item</span>
+    <button type="button" class="btn btn--sm btn--icon" data-row-up aria-label="Move up">↑</button>
+    <button type="button" class="btn btn--sm btn--icon" data-row-down aria-label="Move down">↓</button>
+    <button type="button" class="btn btn--sm btn--danger" data-row-remove>Remove</button></div>
+  <div class="f-grid">
+    <label class="f-field">Kind<input class="f-input" name="recent_kind" value="{{ r.kind }}" placeholder="Summit, Talk series…"></label>
+    <label class="f-field">Title<input class="f-input" name="recent_title" value="{{ r.title }}"></label>
+    <label class="f-field">One-line description<input class="f-input" name="recent_meta" value="{{ r.meta }}"></label>
+    <label class="f-field">Link (optional)<input class="f-input" name="recent_url" value="{{ r.url }}" placeholder="/events/… or https://…"></label>
+  </div>
+</div>
+{% endmacro %}
+{% block title %}Home page{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Home page</h1><p>The event card, "Upcoming events" button and "Coming up" list fill in automatically from <a href="/iimbcsitmpanel/events" style="color:var(--red)">Events</a>.</p></div>
+  <div class="page-head__actions"><a class="btn" href="/?intro=1" target="_blank" rel="noopener">{{ icon('eye') }}View with intro</a></div>
+</div>
+<form method="post" data-track>
+  <section class="card">
+    <h2 class="card__title" style="margin-bottom:14px">Opening intro</h2>
+    <label class="f-check"><input type="checkbox" name="intro" value="1" {{ 'checked' if page.intro }}>
+      <span><strong>Play the IIMB → CSITM logo intro</strong> the first time someone opens the home page in a browser session (about 8 seconds, with a Skip button).</span></label>
+  </section>
+
+  <div class="f-grid f-grid--side">
+    <section class="card f-stack">
+      <h2 class="card__title">Hero</h2>
+      <label class="f-field">Small label above the title<input class="f-input" name="hero_label" value="{{ page.hero_label }}"></label>
+      <label class="f-field">Title<input class="f-input f-input--big" name="title" value="{{ page.title }}" required></label>
+      <label class="f-field">Intro text<textarea class="f-input" name="subtitle" rows="3">{{ page.subtitle }}</textarea></label>
+      <label class="f-field">Main button text<input class="f-input" name="cta_label" value="{{ page.cta_label }}"></label>
+      <label class="f-check"><input type="checkbox" name="hero_video" value="1" {{ 'checked' if page.hero_video }}><span>Play the campus video in the background</span></label>
+    </section>
+    <section class="card f-stack">
+      <h2 class="card__title">Background photo</h2>
+      {{ image_field('hero_image', page.hero_image, 'Shown while the video loads, or instead of it when the video is off. Empty = the campus photo.') }}
+    </section>
+  </div>
+
+  <section class="card f-stack">
+    <h2 class="card__title">Overview</h2>
+    <div class="f-grid" style="grid-template-columns:1fr 3fr">
+      <label class="f-field">Label<input class="f-input" name="overview_label" value="{{ page.overview.label }}"></label>
+      <label class="f-field">Heading<input class="f-input" name="overview_title" value="{{ page.overview.title }}"></label>
+    </div>
+    <label class="f-field">Lead paragraph<textarea class="f-input" name="overview_lead" rows="5">{{ page.overview.lead }}</textarea></label>
+    <label class="f-field">Second paragraph<textarea class="f-input" name="overview_text" rows="3">{{ page.overview.text }}</textarea></label>
+    <div class="f-field">Numbered list
+      <div class="rows rows--compact" id="steps">{% for s in page.overview.steps %}{{ step(s) }}{% endfor %}</div>
+      <template id="steps-tpl">{{ step({}) }}</template>
+      <div><button type="button" class="btn btn--sm" onclick="admAdd('steps')">{{ icon('plus') }}Add item</button></div>
+    </div>
+  </section>
+
+  <section class="card f-stack">
+    <h2 class="card__title">Focus areas</h2>
+    <div class="f-grid" style="grid-template-columns:1fr 3fr">
+      <label class="f-field">Label<input class="f-input" name="focus_label" value="{{ page.focus.label }}"></label>
+      <label class="f-field">Heading<input class="f-input" name="focus_title" value="{{ page.focus.title }}"></label>
+    </div>
+    <label class="f-field">Areas <span class="f-hint">One per line. Leave an empty line to start the next column (three columns look best).</span>
+      <textarea class="f-input f-input--mono" name="focus_items" rows="14">{{ page.focus['items'] }}</textarea></label>
+  </section>
+
+  <section class="card f-stack">
+    <h2 class="card__title">Events section</h2>
+    <div class="f-grid">
+      <label class="f-field">Section heading<input class="f-input" name="events_title" value="{{ page.events_title }}"></label>
+      <label class="f-field">Right column heading<input class="f-input" name="recent_title" value="{{ page.recent_title }}"></label>
+    </div>
+    <p class="f-hint">The right column shows these items. Leave it empty to show the three latest past events (linked to their pages) instead.</p>
+    <div class="rows rows--compact" id="recent">{% for r in page.recent %}{{ recent(r) }}{% endfor %}</div>
+    <template id="recent-tpl">{{ recent({}) }}</template>
+    <div><button type="button" class="btn btn--sm" onclick="admAdd('recent')">{{ icon('plus') }}Add item</button></div>
+  </section>
+
+  <div class="form-bar">
+    <button class="btn btn--red" type="submit">{{ icon('check') }}Save changes</button>
+    <button class="btn" type="submit" name="next" value="view">Save and view page</button>
+    <a class="btn" href="/iimbcsitmpanel">Cancel</a>
+  </div>
+</form>
+{% endblock %}

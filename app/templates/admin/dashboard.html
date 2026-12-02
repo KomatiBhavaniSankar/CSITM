@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}{% from "admin/_icons.html" import icon %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="dash-head">
+  <div>
+    <span class="dash-label">Dashboard</span>
+    <h1>Welcome back</h1>
+    <p>Edit the {{ site.short_name }} website. Changes go live as soon as you save.</p>
+  </div>
+  <div class="dash-actions">
+    <a class="dash-btn dash-btn--red" href="/iimbcsitmpanel/events/new">{{ icon('plus') }}Add event</a>
+    <a class="dash-btn" href="/iimbcsitmpanel/research/new">{{ icon('plus') }}Add research item</a>
+  </div>
+</div>
+
+<div class="stats">
+  <a class="stat stat--live" href="/iimbcsitmpanel/events"><div class="stat__label">Happening today</div><div class="stat__value">{{ counts.present }}</div><div class="stat__note">Running now</div></a>
+  <a class="stat" href="/iimbcsitmpanel/events"><div class="stat__label">Upcoming events</div><div class="stat__value">{{ counts.upcoming }}</div><div class="stat__note">Shown on the home page</div></a>
+  <a class="stat" href="/iimbcsitmpanel/events"><div class="stat__label">Past events</div><div class="stat__value">{{ counts.past }}</div><div class="stat__note">{{ highlights }} marked as highlight</div></a>
+  <a class="stat" href="/iimbcsitmpanel/research"><div class="stat__label">Research items</div><div class="stat__value">{{ research_count }}</div><div class="stat__note">{{ media_count }} images in the library</div></a>
+</div>
+
+<div class="dash-grid">
+  <section class="panel">
+    <div class="panel__head"><h2>Pages</h2><a href="/" target="_blank" rel="noopener">View site →</a></div>
+    <div class="panel__body">
+      {% for key, label, ico, desc in [
+          ('home', 'Home', 'home', 'Intro, hero, overview, focus areas, recent events'),
+          ('about', 'About Us', 'about', page_info.about),
+          ('research', 'Research page', 'page', page_info.research),
+          ('events', 'Events page', 'events', page_info.events),
+          ('support', 'Faculty Support', 'support', page_info.support)] %}
+      <a class="page-row" href="/iimbcsitmpanel/page/{{ key }}">
+        <span class="page-row__icon">{{ icon(ico) }}</span>
+        <span class="page-row__text"><span class="page-row__title">{{ label }}</span><span class="page-row__desc">{{ desc }}</span></span>
+        <span class="page-row__go" aria-hidden="true">→</span>
+      </a>
+      {% endfor %}
+      <a class="page-row" href="/iimbcsitmpanel/settings">
+        <span class="page-row__icon">{{ icon('settings') }}</span>
+        <span class="page-row__text"><span class="page-row__title">Footer and links</span><span class="page-row__desc">Contact details, IIMB links, social media</span></span>
+        <span class="page-row__go" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head"><h2>Coming up</h2><a href="/iimbcsitmpanel/events">All events →</a></div>
+    <div class="panel__body">
+      {% for e in next_events %}{% set d = e | dblock %}
+      <a class="ev-row" href="/iimbcsitmpanel/events/{{ e.id }}/edit">
+        <span class="ev-date"><b>{{ d.big }}</b><small>{{ d.small }}</small></span>
+        <span class="ev-row__info">
+          <span class="ev-row__type">{{ e.type or 'Event' }}{% if e.status == 'present' %}<span class="pill">Today</span>{% endif %}</span>
+          <span class="ev-row__title">{{ e.title }}</span>
+          <span class="ev-row__meta">{{ e | drange }}{% if e.venue %} · {{ e.venue[:60] }}{% endif %}</span>
+        </span>
+      </a>
+      {% else %}
+      <p class="panel__empty">No upcoming events. The home page is showing the latest highlight instead.
+        <a style="color:var(--red);text-decoration:underline" href="/iimbcsitmpanel/events/new">Add an event</a></p>
+      {% endfor %}
+    </div>
+    <div class="store-note">{{ icon('storage') }}Photos are stored in {{ storage.describe() }}</div>
+  </section>
+</div>
+{% endblock %}

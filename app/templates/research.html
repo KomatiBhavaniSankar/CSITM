@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero, research_card, prose_section, contact_cta with context %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block description %}{{ page.subtitle or site.tagline }}{% endblock %}
+{% block content %}
+{{ page_hero(page.title, page.subtitle, label, page.hero_image, label, full=page.hero_full) }}
+
+{% for s in page.sections %}{{ prose_section(s, loop.index) }}{% endfor %}
+
+{% if total %}
+<section class="section research-list" id="work">
+  <div class="container">
+    <div class="section__head" data-reveal>
+      <h2 class="section-title">Projects and publications</h2>
+      {% if categories | length > 1 %}
+      <nav class="events-tabs research-filter" aria-label="Filter by type">
+        <a href="/research#work"{% if not category %} aria-current="true"{% endif %}>All <span>{{ total }}</span></a>
+        {% for c in categories %}<a href="/research?category={{ c | urlencode }}#work"{% if c == category %} aria-current="true"{% endif %}>{{ c }}</a>{% endfor %}
+      </nav>
+      {% endif %}
+    </div>
+    <div class="research-grid" data-stagger>
+      {% for r in items %}{{ research_card(r) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{{ contact_cta() }}
+{% endblock %}

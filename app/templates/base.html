@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.name }}{% endblock %} | {{ site.short_name }} | IIMB</title>
+  <meta name="description" content="{% block description %}{{ site.tagline }}{% endblock %}">
+  <meta name="theme-color" content="#1B2A4A">
+  <link rel="icon" type="image/png" href="/static/assets/img/csitm-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Montserrat:wght@600&family=Open+Sans:wght@600&display=swap" rel="stylesheet">
+
+  <!-- Lets CSS hide animated content only when JavaScript is available -->
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/static/css/site.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% block body_start %}{% endblock %}
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- ============ Header ============ -->
+  <header class="site-header" data-header>
+    <div class="site-header__bar">
+      <a class="site-header__brand" href="/" aria-label="{{ site.short_name }} and IIM Bangalore home">
+        <img class="site-header__logo site-header__logo--csitm" src="/static/assets/img/csitm-logo.png" alt="{{ site.short_name }}">
+        <span class="site-header__divider" aria-hidden="true"></span>
+        <img class="site-header__logo site-header__logo--iimb" src="/static/assets/img/iimb-logo.png" alt="IIM Bangalore">
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main" data-nav>
+        <div class="site-nav__inner">
+          {% for label, url in nav %}
+          {% set active = path == url or (url != '/' and path.startswith(url)) %}
+          <a class="site-nav__link{{ ' is-active' if active }}" href="{{ url }}"{% if active %} aria-current="page"{% endif %}>{{ label }}</a>
+          {% endfor %}
+        </div>
+      </nav>
+
+      <form class="site-search" action="/search" method="get" role="search">
+        <label class="site-search__field">
+          <svg class="site-search__icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <span class="visually-hidden">Search {{ site.short_name }}</span>
+          <input class="site-search__input" type="search" name="q" value="{{ q or '' }}" maxlength="100" placeholder="Search {{ site.short_name }}">
+        </label>
+      </form>
+
+      <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu" data-menu-toggle>
+        <span class="menu-toggle__bars" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer class="site-footer" id="contact">
+    <div class="red-rule" aria-hidden="true"></div>
+    <div class="container site-footer__inner">
+      <div class="site-footer__grid" data-stagger>
+        <div>
+          <span class="site-footer__brand">{{ site.short_name }}</span>
+          <p class="site-footer__muted">{{ site.tagline }}</p>
+          {% if site.socials %}
+          <div class="site-footer__socials">
+            {% for name, url in site.socials.items() %}<a href="{{ url }}" target="_blank" rel="noopener">{{ name }}</a>{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <div class="site-footer__col">
+          <span class="site-footer__heading">{{ site.short_name }}</span>
+          {% for label, url in nav %}<a href="{{ url }}">{{ label }}</a>{% endfor %}
+        </div>
+        {% if site.iimb_links %}
+        <div class="site-footer__col">
+          <span class="site-footer__heading">IIMB</span>
+          {% for name, url in site.iimb_links.items() %}<a href="{{ url }}">{{ name }}</a>{% endfor %}
+        </div>
+        {% endif %}
+        <div class="site-footer__col">
+          <span class="site-footer__heading">Contact</span>
+          <address>
+            {{ site.name }} ({{ site.short_name }})<br>
+            {% if site.institute %}{{ site.institute }}<br>{% endif %}
+            {{ site.address }}
+          </address>
+          {% if site.phone %}<a href="{{ site.phone | tel }}">{{ site.phone }}</a>{% endif %}
+          {% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+          {% if site.switchboard %}<span class="site-footer__muted">{{ site.switchboard }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="site-footer__base">
+        <span>© {{ year }} {{ site.short_name }}, {{ site.institute or 'Indian Institute of Management Bangalore' }}</span>
+        <span>{{ site.footer_note }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top" data-to-top>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="/static/js/site.js" defer></script>
+</body>
+</html>

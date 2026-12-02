@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+{% call page_hero('Page not found', 'The page you were looking for has moved or no longer exists.', '404', '', 'Not found') %}
+  <div class="cta-capsule enter" style="--d: .44s">
+    <a class="cta-capsule__main" href="/">Go to the home page
+      <span class="cta-capsule__orb" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="cta-capsule__alt" href="/search">Search the site</a>
+  </div>
+{% endcall %}
+{% endblock %}

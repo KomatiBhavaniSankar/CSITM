@@ -1,0 +1,84 @@
+{% extends "admin/base.html" %}{% from "admin/_fields.html" import image_field, rich_editor %}{% from "admin/_icons.html" import icon %}
+{% set urls = {'about': '/about', 'research': '/research', 'events': '/events', 'support': '/faculty-support'} %}
+{% macro person(p) %}
+<div class="row-item">
+  <div class="row-item__head">
+    <span class="row-item__label">Faculty member</span>
+    <button type="button" class="btn btn--sm btn--icon" data-row-up title="Move up" aria-label="Move up">↑</button>
+    <button type="button" class="btn btn--sm btn--icon" data-row-down title="Move down" aria-label="Move down">↓</button>
+    <button type="button" class="btn btn--sm btn--danger" data-row-remove>Remove</button>
+  </div>
+  <div class="f-grid f-grid--side">
+    <div class="f-stack">
+      <label class="f-field">Name<input class="f-input" name="p_name" value="{{ p.name }}" placeholder="e.g. Mayank Kumar"></label>
+      <label class="f-field">Role at CSITM<input class="f-input" name="p_role" value="{{ p.role }}" placeholder="e.g. Chairperson, CSITM"></label>
+      <label class="f-field">Area<input class="f-input" name="p_area" value="{{ p.area }}" placeholder="Information Systems"></label>
+      <label class="f-field">Short bio<textarea class="f-input" name="p_bio" rows="3">{{ p.bio }}</textarea></label>
+      <label class="f-field">IIMB profile link<input class="f-input" name="p_profile" value="{{ p.profile }}" placeholder="https://www.iimb.ac.in/user/…"></label>
+      <label class="f-field">Email <span class="f-hint">Optional; only if the person agrees</span><input class="f-input" name="p_email" value="{{ p.email }}"></label>
+    </div>
+    <div class="f-field">Portrait (optional) {{ image_field('p_photo', p.photo, 'Empty = initials.', square=true) }}</div>
+  </div>
+</div>
+{% endmacro %}
+{% macro section(s) %}
+<div class="row-item">
+  <div class="row-item__head">
+    <span class="row-item__label">Section</span>
+    <button type="button" class="btn btn--sm btn--icon" data-row-up title="Move up" aria-label="Move section up">↑</button>
+    <button type="button" class="btn btn--sm btn--icon" data-row-down title="Move down" aria-label="Move section down">↓</button>
+    <button type="button" class="btn btn--sm btn--danger" data-row-remove>Remove</button>
+  </div>
+  <div class="f-grid f-grid--side">
+    <div class="f-stack">
+      <label class="f-field">Heading<input class="f-input" name="heading" value="{{ s.heading }}" placeholder="Section heading"></label>
+      <div class="f-field">Text{{ rich_editor('body', s.body, short=true) }}</div>
+    </div>
+    <div class="f-field">Photo (optional) {{ image_field('image', s.image, 'Shown beside the text.', square=true) }}</div>
+  </div>
+</div>
+{% endmacro %}
+{% block title %}{{ label }} page{% endblock %}{% block view_url %}{{ urls[key] }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ label }} page</h1><p>{% if key == 'research' %}Intro text for the Research page. Projects and publications are added under <a href="/iimbcsitmpanel/research" style="color:var(--red)">Research items</a>.{% elif key == 'events' %}Banner and sections of the Events page (flagship summit, series, archives). The sections appear between the upcoming and past events; the events themselves are added under <a href="/iimbcsitmpanel/events" style="color:var(--red)">Events</a>.{% else %}Banner and sections of the {{ label }} page. Each section has its own text and photo.{% endif %}</p></div>
+  <div class="page-head__actions"><a class="btn" href="{{ urls[key] }}" target="_blank" rel="noopener">{{ icon('eye') }}View page</a></div>
+</div>
+<form method="post" data-track>
+  <div class="f-grid f-grid--side">
+    <section class="card f-stack">
+      <h2 class="card__title">Banner</h2>
+      <label class="f-field">Page title<input class="f-input f-input--big" name="title" value="{{ page.title }}"></label>
+      <label class="f-field">Subtitle<textarea class="f-input" name="subtitle" rows="2">{{ page.subtitle }}</textarea></label>
+    </section>
+    <section class="card f-stack">
+      <h2 class="card__title">Banner photo</h2>
+      {{ image_field('hero_image', page.hero_image, 'Empty = the campus photo.') }}
+      <label class="f-check"><input type="checkbox" name="hero_full" value="1" {{ 'checked' if page.hero_full }}>
+        <span><strong>Show the whole photo</strong>: the banner takes the photo's own shape, so nothing is cropped.</span></label>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Sections</h2><span class="card__hint">Use the arrows to change the order</span></div>
+    <div class="rows" id="sections">{% for s in page.sections %}{{ section(s) }}{% endfor %}</div>
+    <template id="sections-tpl">{{ section({'heading': '', 'body': '', 'image': ''}) }}</template>
+    <div style="margin-top:14px"><button type="button" class="btn" onclick="admAdd('sections')">{{ icon('plus') }}Add section</button></div>
+  </section>
+
+  {% if key == 'support' %}
+  <section class="card">
+    <div class="card__head"><h2 class="card__title">Faculty</h2><span class="card__hint">Shown as cards after the first section</span></div>
+    <div class="rows" id="people">{% for p in page.people or [] %}{{ person(p) }}{% endfor %}</div>
+    <template id="people-tpl">{{ person({'name': '', 'role': '', 'area': 'Information Systems', 'bio': '', 'profile': '', 'photo': '', 'email': ''}) }}</template>
+    <div style="margin-top:14px"><button type="button" class="btn" onclick="admAdd('people')">{{ icon('plus') }}Add faculty member</button></div>
+  </section>
+  {% endif %}
+
+  <div class="form-bar">
+    <button class="btn btn--red" type="submit">{{ icon('check') }}Save changes</button>
+    <button class="btn" type="submit" name="next" value="view">Save and view page</button>
+    <a class="btn" href="/iimbcsitmpanel">Cancel</a>
+  </div>
+</form>
+{% endblock %}

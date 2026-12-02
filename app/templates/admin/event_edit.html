@@ -1,0 +1,68 @@
+{% extends "admin/base.html" %}{% from "admin/_fields.html" import image_field, gallery_field, rich_editor, links_field, slug_field %}{% from "admin/_icons.html" import icon %}
+{% block title %}{{ e.title or 'New event' }}{% endblock %}{% block view_url %}{{ (e | event_link) if e.id else '/events' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ 'Edit event' if e.id else 'Add an event' }}</h1>
+    <p>The card on the Events page shows the summary; the full description, photos and links appear on the event's own page.</p></div>
+  {% if e.id %}<div class="page-head__actions"><a class="btn" href="{{ e | event_link }}" target="_blank" rel="noopener">{{ icon('eye') }}View page</a></div>{% endif %}
+</div>
+
+<form method="post" action="/iimbcsitmpanel/events/save" data-track>
+  <input type="hidden" name="id" value="{{ e.id }}">
+  <div class="f-grid f-grid--side">
+    <div>
+      <section class="card f-stack">
+        <label class="f-field">Title<input class="f-input f-input--big" name="title" value="{{ e.title }}" required maxlength="200" data-slug-source placeholder="e.g. 9th India Software Product Management Summit"></label>
+        {{ slug_field(e.slug, '/events/') }}
+        <label class="f-field">Short summary <span class="f-hint">One or two sentences for the event card and search results (up to 600 characters).</span>
+          <textarea class="f-input" name="description" rows="3" maxlength="600">{{ e.description }}</textarea></label>
+      </section>
+
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Full description</h2><span class="card__hint">Shown on the event's page: agenda, speakers, links, images</span></div>
+        {{ rich_editor('body', e.body) }}
+      </section>
+
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Photo gallery</h2><span class="card__hint">Shown under the description; visitors can open them full screen</span></div>
+        {{ gallery_field('images', e.images) }}
+      </section>
+
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Buttons and links</h2><span class="card__hint">Registration form, live stream, recording, report… The first one is highlighted in red.</span></div>
+        {{ links_field(e.links) }}
+      </section>
+    </div>
+
+    <div>
+      <section class="card f-stack">
+        <h2 class="card__title">When and where</h2>
+        <label class="f-field">Start date<input class="f-input" type="date" name="date" value="{{ e.date }}" required></label>
+        <label class="f-field">End date <span class="f-hint">Leave empty for a one-day event</span>
+          <input class="f-input" type="date" name="end_date" value="{{ e.end_date if e.end_date != e.date }}"></label>
+        <label class="f-field">Show the date as<select class="f-input" name="date_precision">{% for val, text in precisions %}<option value="{{ val }}"{{ ' selected' if (e.date_precision or 'day') == val }}>{{ text }}</option>{% endfor %}</select>
+          <span class="f-hint">Month only / Year only: when the exact day isn't known. Pick any day in that month or year above.</span></label>
+        <label class="f-field">Start time<input class="f-input" type="time" name="time" value="{{ e.time }}"></label>
+        <label class="f-field">Venue / partner line<input class="f-input" name="venue" value="{{ e.venue }}" placeholder="e.g. Main Auditorium, IIMB"></label>
+        <label class="f-field">Type<input class="f-input" name="type" value="{{ e.type }}" list="event-types" placeholder="Summit, Workshop…"></label>
+        <datalist id="event-types">{% for t in types %}<option value="{{ t }}">{% endfor %}<option value="Talk series"><option value="Training"></datalist>
+        <label class="f-check"><input type="checkbox" name="highlight" value="1" {{ 'checked' if e.highlight }}>
+          <span><strong>Highlight</strong>: when nothing is upcoming, the home page features the latest highlighted event.</span></label>
+      </section>
+      <section class="card f-stack">
+        <h2 class="card__title">Cover image</h2>
+        {{ image_field('image', e.image, 'Used on the event card and as the banner of the event page. Landscape photos work best.') }}
+      </section>
+    </div>
+  </div>
+
+  <div class="form-bar">
+    <button class="btn btn--red" type="submit">{{ icon('check') }}Save event</button>
+    <button class="btn" type="submit" name="next" value="view">Save and view page</button>
+    <a class="btn" href="/iimbcsitmpanel/events">Cancel</a>
+    <span class="form-bar__spacer"></span>
+    {% if e.id %}<button class="link-danger" type="submit" form="delete-form">Delete event</button>{% endif %}
+  </div>
+</form>
+{% if e.id %}<form id="delete-form" method="post" action="/iimbcsitmpanel/events/{{ e.id }}/delete" onsubmit="return confirm('Delete this event and its page? This cannot be undone.')"></form>{% endif %}
+{% endblock %}

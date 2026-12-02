@@ -1,0 +1,86 @@
+{% from "admin/_icons.html" import icon %}
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} | CSITM Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="/static/assets/img/csitm-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+{% set email = request.session.get("email", "") %}
+{% set nav_groups = [
+  (None, [('Dashboard', '/iimbcsitmpanel', 'dashboard', None)]),
+  ('Pages', [('Home', '/iimbcsitmpanel/page/home', 'home', None), ('About Us', '/iimbcsitmpanel/page/about', 'about', None),
+             ('Research page', '/iimbcsitmpanel/page/research', 'page', None), ('Events page', '/iimbcsitmpanel/page/events', 'events', None),
+             ('Faculty Support', '/iimbcsitmpanel/page/support', 'support', None)]),
+  ('Content', [('Events', '/iimbcsitmpanel/events', 'events', adm_upcoming), ('Research items', '/iimbcsitmpanel/research', 'research', None),
+               ('Media library', '/iimbcsitmpanel/media', 'photos', None)]),
+  ('Settings', [('Footer and links', '/iimbcsitmpanel/settings', 'settings', None)] + ([('Admins', '/iimbcsitmpanel/admins', 'admins', None)] if is_main else [])),
+] %}
+<body class="adm">
+<div class="adm-shell" data-shell>
+  <aside class="adm-side" id="adm-side" aria-label="Admin navigation">
+    <a class="adm-side__brand" href="/iimbcsitmpanel" aria-label="CSITM admin dashboard">
+      <img src="/static/assets/img/csitm-logo.png" alt="CSITM"><span aria-hidden="true"></span><img src="/static/assets/img/iimb-logo.png" alt="IIM Bangalore">
+    </a>
+    <div class="adm-side__rule" aria-hidden="true"></div>
+    <div class="adm-side__title">Content manager<strong>{{ site.short_name }} website</strong></div>
+    <nav class="adm-nav">
+      {% for group, items in nav_groups %}
+        {% if group %}<div class="adm-nav__group">{{ group }}</div>{% endif %}
+        {% for label, url, ico, count in items %}
+        {% set active = path == url or (url != '/iimbcsitmpanel' and path.startswith(url)) %}
+        <a href="{{ url }}" class="{{ 'is-active' if active }}"{% if active %} aria-current="page"{% endif %}>
+          {{ icon(ico) }}<span>{{ label }}</span>{% if count %}<span class="adm-nav__count" title="Upcoming">{{ count }}</span>{% endif %}
+        </a>
+        {% endfor %}
+      {% endfor %}
+    </nav>
+    <div class="adm-side__foot">
+      <div class="adm-user">
+        <span class="adm-user__avatar" aria-hidden="true">{{ email[:1] or 'A' }}</span>
+        <span class="adm-user__info"><span class="adm-user__email" title="{{ email }}">{{ email }}</span>
+          <span class="adm-user__role">{{ 'Main admin' if is_main else 'Admin' }}</span></span>
+      </div>
+      <div class="adm-side__actions">
+        <a href="/" target="_blank" rel="noopener">{{ icon('external') }}View site</a>
+        <a href="/iimbcsitmpanel/logout">{{ icon('logout') }}Log out</a>
+      </div>
+    </div>
+  </aside>
+  <div class="adm-scrim" data-scrim></div>
+
+  <div class="adm-main">
+    <header class="adm-top">
+      <button class="adm-menu" type="button" aria-controls="adm-side" aria-expanded="false" aria-label="Open menu" data-menu>{{ icon('menu') }}</button>
+      <nav class="adm-crumb" aria-label="Breadcrumb">
+        <a href="/iimbcsitmpanel">Dashboard</a>
+        {% if path != '/iimbcsitmpanel' %}<span aria-hidden="true">›</span><strong>{{ self.title() }}</strong>{% endif %}
+      </nav>
+      <span class="adm-top__spacer"></span>
+      <a class="adm-top__link" href="{% block view_url %}/{% endblock %}" target="_blank" rel="noopener">{{ icon('external') }}<span>View on site</span></a>
+    </header>
+    <main class="adm-content" id="main">
+      {% if saved %}<div class="adm-flash" role="status">{{ icon('check') }}Changes saved.</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<!-- Media library: used by every "Choose from library" button and the editor's image button -->
+<dialog class="lib" data-lib aria-labelledby="lib-title">
+  <div class="lib__inner">
+    <div class="lib__head">
+      <h2 id="lib-title" data-lib-title>Media library</h2>
+      <input class="f-input" type="search" placeholder="Filter by name" data-lib-filter aria-label="Filter images">
+      <label class="btn btn--sm btn--red" style="position:relative">{{ icon('upload') }}Upload new<input type="file" multiple data-lib-file style="position:absolute;width:1px;height:1px;opacity:0"></label>
+      <button type="button" class="btn btn--sm btn--icon" data-lib-close aria-label="Close">×</button>
+    </div>
+    <div class="lib__grid" data-lib-grid></div>
+    <p class="lib__empty" data-lib-empty hidden>No images yet. Use <strong>Upload new</strong> or drop images here.</p>
+    <div class="lib__foot"><button type="button" class="btn" data-lib-close-2 onclick="this.closest('dialog').close()">Cancel</button><button type="button" class="btn btn--red" data-lib-done disabled>Add selected</button></div>
+  </div>
+</dialog>
+<script src="/static/js/admin.js" defer></script>
+</body></html>

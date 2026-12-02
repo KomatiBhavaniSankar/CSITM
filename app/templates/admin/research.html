@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}{% from "admin/_icons.html" import icon %}
+{% block title %}Research items{% endblock %}{% block view_url %}/research{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Research items</h1><p>Projects, publications, working papers and case studies. Each one gets its own page and a card on the Research page. The intro text of the Research page is edited under <a href="/iimbcsitmpanel/page/research" style="color:var(--red)">Research page</a>.</p></div>
+  <div class="page-head__actions"><a class="btn btn--red" href="/iimbcsitmpanel/research/new">{{ icon('plus') }}Add research item</a></div>
+</div>
+<div class="card card--flush">
+  <table class="table">
+    <thead><tr><th style="width:84px"></th><th>Title</th><th class="hide-sm">Type</th><th class="hide-sm">Date</th><th></th></tr></thead>
+    <tbody>
+    {% for r in items %}
+      <tr>
+        <td>{% if r.image %}<img class="table__thumb" src="{{ r.image | media }}" alt="">{% else %}<span class="table__thumb table__thumb--none">{{ (r.category or 'R')[:1] }}</span>{% endif %}</td>
+        <td><a class="table__title" href="/iimbcsitmpanel/research/{{ r.id }}/edit">{{ r.title }}</a>
+          <span class="table__sub">{{ r.authors or '—' }}{% if r.featured %} · <span class="tag tag--tint">Featured</span>{% endif %}</span></td>
+        <td class="hide-sm"><span class="tag">{{ r.category or 'Project' }}</span></td>
+        <td class="hide-sm">{% if r.date %}{{ r | rdate }}{% else %}—{% endif %}</td>
+        <td><div class="table__actions">
+          <a class="btn btn--sm" href="{{ r | research_link }}" target="_blank" rel="noopener">{{ icon('eye') }}<span class="hide-sm">View</span></a>
+          <a class="btn btn--sm btn--dark" href="/iimbcsitmpanel/research/{{ r.id }}/edit">Edit</a>
+        </div></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="table-empty"><strong>No research items yet</strong>Add a project or publication; it will appear as a card on the Research page with its own detail page.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

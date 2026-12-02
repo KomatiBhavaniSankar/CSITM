@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero, event_card, gallery, link_buttons, date_block %}
+{% block title %}{{ e.title }}{% endblock %}
+{% block description %}{{ (e.description or (e.body | plain) or e.title)[:300] }}{% endblock %}
+{% block content %}
+{{ page_hero(e.title, (e | drange) ~ ((' · ' ~ e.venue) if e.venue else ''), e.type or 'Event', e.image, e.title, ('Events', '/events')) }}
+
+<section class="section detail">
+  <div class="container detail__grid">
+    <article class="detail__main" data-reveal>
+      {% if e.description and e.body %}<p class="detail__lead">{{ e.description }}</p>{% endif %}
+      {% if e.body %}<div class="rich">{{ e.body | rich }}</div>
+      {% elif e.description %}<div class="rich"><p>{{ e.description }}</p></div>
+      {% else %}<p class="empty-note">More details about this event will be added soon.</p>{% endif %}
+
+      {% if e.images %}
+      <h2 class="detail__h2">Photos</h2>
+      {{ gallery(e.images, e.title) }}
+      {% endif %}
+    </article>
+
+    <aside class="detail__side" data-reveal style="--d: .1s">
+      <div class="info-card">
+        <div class="info-card__head">
+          {{ date_block(e) }}
+          <div>
+            <span class="info-card__status info-card__status--{{ e.status }}">{{ {'present': 'Happening now', 'upcoming': 'Upcoming', 'past': 'Past event'}[e.status] }}</span>
+            <span class="info-card__date">{{ e | drange }}</span>
+          </div>
+        </div>
+        <dl class="info-card__rows">
+          {% if e.time %}<div><dt>Time</dt><dd>{{ e.time }} IST</dd></div>{% endif %}
+          {% if e.venue %}<div><dt>Venue</dt><dd>{{ e.venue }}</dd></div>{% endif %}
+          {% if e.type %}<div><dt>Type</dt><dd>{{ e.type }}</dd></div>{% endif %}
+        </dl>
+        <div class="info-card__actions">
+          {{ link_buttons(e.links) }}
+          {% if e.status != 'past' %}<a class="detail-btn" href="/events/{{ e.slug }}.ics">Add to calendar<span aria-hidden="true">+</span></a>{% endif %}
+        </div>
+      </div>
+      <a class="more-link detail__back" href="/events">All events</a>
+    </aside>
+  </div>
+</section>
+
+{% if more %}
+<section class="section detail-more">
+  <div class="container">
+    <div class="section__head" data-reveal><h2 class="section-title">More events</h2><a class="more-link" href="/events">View all events</a></div>
+    <div class="detail-more__list" data-stagger>{% for x in more %}{{ event_card(x) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

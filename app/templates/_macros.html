@@ -1,0 +1,164 @@
+{# Date block used on cards: 20 / FEB #}
+{% macro date_block(e) %}{% set d = e | dblock %}
+<span class="date-block{{ ' date-block--month' if e.date_precision == 'month' }}{{ ' date-block--year' if d.wide }}">
+  <span class="date-block__day">{{ d.big }}</span>
+  {% if d.small %}<span class="date-block__month">{{ d.small }}</span>{% endif %}
+</span>
+{% endmacro %}
+
+{# Compact event card (home page events column) #}
+{% macro event_card(e) %}
+<a class="event-card card" href="{{ e | event_link }}">
+  {{ date_block(e) }}
+  <span class="event-card__info">
+    <span class="event-card__type">{% if e.type %}{{ e.type }} · {% endif %}{{ e | drange }}</span>
+    <span class="event-card__title">{{ e.title }}</span>
+    {% if e.venue %}<span class="event-card__venue">{{ e.venue }}</span>{% endif %}
+  </span>
+</a>
+{% endmacro %}
+
+{# Event card on the events page: short summary + "View details" (full text is on the event's own page) #}
+{% macro event_tile(e) %}
+<a class="event-tile card" id="e-{{ e.id }}" href="{{ e | event_link }}">
+  {{ date_block(e) }}
+  <span class="event-tile__info">
+    <span class="event-card__type">
+      {% if e.status == 'present' %}<span class="status-pill">Happening now</span>{% endif %}
+      {% if e.type %}{{ e.type }} · {% endif %}{{ e | drange }}{% if e.time %} · {{ e.time }}{% endif %}
+    </span>
+    <span class="event-tile__title">{{ e.title }}</span>
+    {% if e.venue %}<span class="event-card__venue">{{ e.venue }}</span>{% endif %}
+    {% set summary = e.description or (e.body | plain) %}
+    {% if summary %}<span class="event-tile__summary">{{ summary | truncate(220) }}</span>{% endif %}
+    <span class="event-tile__more">View details</span>
+  </span>
+  {% if e.image %}<img class="event-tile__img" src="{{ e.image | media }}" alt="" loading="lazy">{% endif %}
+</a>
+{% endmacro %}
+
+{# Research card: cover, category, title, summary #}
+{% macro research_card(r) %}
+<a class="research-card card" href="{{ r | research_link }}">
+  <span class="research-card__media">
+    {% if r.image %}<img src="{{ r.image | media }}" alt="" loading="lazy">
+    {% else %}<span class="research-card__placeholder" aria-hidden="true">{{ (r.category or 'Research')[:1] }}</span>{% endif %}
+    {% if r.featured %}<span class="research-card__flag">Featured</span>{% endif %}
+  </span>
+  <span class="research-card__body">
+    <span class="event-card__type">{{ r.category or 'Project' }}{% if r.date %} · {{ r | rdate }}{% endif %}</span>
+    <span class="research-card__title">{{ r.title }}</span>
+    {% if r.authors %}<span class="research-card__authors">{{ r.authors }}</span>{% endif %}
+    {% set summary = r.summary or (r.body | plain) %}
+    {% if summary %}<span class="research-card__summary">{{ summary | truncate(200) }}</span>{% endif %}
+    <span class="event-tile__more">Read more</span>
+  </span>
+</a>
+{% endmacro %}
+
+{# Photo gallery with a lightbox (site.js) #}
+{% macro gallery(images, title='') %}
+{% if images %}
+<div class="gallery" data-gallery>
+  {% for ref in images %}
+  <a class="gallery__item" href="{{ ref | media }}" data-index="{{ loop.index0 }}" aria-label="Open photo {{ loop.index }} of {{ images | length }}{{ ' – ' ~ title if title }}">
+    <img src="{{ ref | media }}" alt="" loading="lazy">
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{# Buttons for the links an admin added to an event or research item #}
+{% macro link_buttons(links) %}
+{% for l in links %}
+<a class="detail-btn{{ ' detail-btn--primary' if loop.first }}" href="{{ l.url }}"{% if l.url.startswith('http') %} target="_blank" rel="noopener"{% endif %}>
+  {{ l.label }}<span aria-hidden="true">{{ '↗' if l.url.startswith('http') else '→' }}</span>
+</a>
+{% endfor %}
+{% endmacro %}
+
+{# Banner at the top of inner pages: same look as the home hero, shorter #}
+{% macro page_hero(title, subtitle='', label='', image='', crumb='', parent=none, full=false) %}
+{% set full = full and image %}
+<section class="hero page-hero{{ ' page-hero--full' if full }}"{% if image and not full %} style="background-image:url('{{ image | media }}')"{% endif %}>
+  {% if full %}<img class="page-hero__img" src="{{ image | media }}" alt="" aria-hidden="true">{% endif %}
+  <div class="hero__shade" aria-hidden="true"></div>
+  <div class="hero__inner page-hero__inner">
+    <nav class="breadcrumb enter" aria-label="Breadcrumb">
+      <a href="https://www.iimb.ac.in/">IIMB</a>
+      <span aria-hidden="true">›</span>
+      <a href="/">CSITM</a>
+      <span aria-hidden="true">›</span>
+      {% if parent %}<a href="{{ parent[1] }}">{{ parent[0] }}</a><span aria-hidden="true">›</span>{% endif %}
+      <span aria-current="page">{{ (crumb or title) | truncate(60) }}</span>
+    </nav>
+    <div class="hero__text page-hero__text">
+      {% if label %}<span class="hero__label enter" style="--d: .1s">{{ label }}</span>{% endif %}
+      <h1 class="hero__title page-hero__title{{ ' page-hero__title--long' if title | length > 70 }} enter" style="--d: .2s">{{ title }}</h1>
+      {% if subtitle %}<p class="hero__lead enter" style="--d: .32s">{{ subtitle }}</p>{% endif %}
+      {{ caller() if caller }}
+    </div>
+  </div>
+</section>
+{% endmacro %}
+
+{# Section body: sanitised rich text #}
+{% macro body(text) %}<div class="rich">{{ text | rich }}</div>{% endmacro %}
+
+{# One rich-text section of an inner page (text, optional photo beside it) #}
+{% macro prose_section(s, index, anchor='') %}
+<section class="prose-section{{ ' prose-section--paper' if index is even }}"{% if anchor %} id="{{ anchor }}"{% endif %}>
+  <div class="container prose-section__inner{{ ' has-image' if s.image }}{{ ' is-flipped' if s.image and index is even }}">
+    <div class="prose-section__text" data-reveal>
+      {% if s.heading %}<h2 class="section-title prose-section__title">{{ s.heading }}</h2>{% endif %}
+      {{ body(s.body) }}
+    </div>
+    {% if s.image %}<img class="prose-section__img" src="{{ s.image | media }}" alt="{{ s.heading }}" loading="lazy" data-reveal>{% endif %}
+  </div>
+</section>
+{% endmacro %}
+
+{# Faculty cards (Faculty Support page) #}
+{% macro people_grid(people, index) %}
+<section class="prose-section people{{ ' prose-section--paper' if index is even }}" id="people">
+  <div class="container">
+    <div class="people-grid" data-stagger>
+      {% for p in people %}
+      <article class="person card">
+        <div class="person__media">
+          {% if p.photo %}<img src="{{ p.photo | media }}" alt="{{ p.name }}" loading="lazy">
+          {% else %}<span class="person__initials" aria-hidden="true">{{ p.name | initials }}</span>{% endif %}
+        </div>
+        <div class="person__body">
+          {% if p.role %}<span class="person__role">{{ p.role }}</span>{% endif %}
+          <h3 class="person__name">{% if p.profile %}<a href="{{ p.profile }}" target="_blank" rel="noopener">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}</h3>
+          {% if p.area %}<span class="person__area">{{ p.area }}</span>{% endif %}
+          {% if p.bio %}<p class="person__bio">{{ p.bio }}</p>{% endif %}
+          <span class="person__links">
+            {% if p.profile %}<a class="event-tile__more" href="{{ p.profile }}" target="_blank" rel="noopener" aria-label="IIMB profile of {{ p.name }}">IIMB profile</a>{% endif %}
+            {% if p.email %}<a class="person__email" href="mailto:{{ p.email }}">{{ p.email }}</a>{% endif %}
+          </span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endmacro %}
+
+{# "Collaborate with CSITM" strip at the end of inner pages #}
+{% macro contact_cta(title='Collaborate with CSITM', text='For research collaborations, events and partnerships, get in touch with the Centre.') %}
+<section class="cta-strip">
+  <div class="container cta-strip__inner" data-reveal>
+    <div>
+      <h2 class="cta-strip__title">{{ title }}</h2>
+      <p class="cta-strip__text">{{ text }}</p>
+    </div>
+    <div class="cta-strip__actions">
+      {% if site.email %}<a class="detail-btn detail-btn--primary" href="mailto:{{ site.email }}">{{ site.email }}<span aria-hidden="true">→</span></a>{% endif %}
+      {% if site.phone %}<a class="detail-btn" href="{{ site.phone | tel }}">{{ site.phone }}</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endmacro %}

@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}{% from "admin/_icons.html" import icon %}
+{% block title %}Admins{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Admins</h1><p>Everyone signs in with their email and a one-time code. Only you, the main admin, can add or remove admins.</p></div></div>
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/iimbcsitmpanel/admins/add" class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+  <label class="f-field" style="flex:1;min-width:16rem">Add a secondary admin (email)
+    <input class="f-input" type="email" name="email" required autocomplete="off" placeholder="name@iimb.ac.in"></label>
+  <button class="btn btn--red">{{ icon('plus') }}Add admin</button>
+</form>
+<div class="card card--flush">
+  <table class="table"><tbody>
+    <tr><td>{{ main }}</td><td><div class="table__actions"><span class="tag tag--red">Main admin</span></div></td></tr>
+    {% for e in secondary %}
+    <tr><td>{{ e }}</td><td><div class="table__actions">
+      <form method="post" action="/iimbcsitmpanel/admins/remove" onsubmit="return confirm('Remove admin access for {{ e }}?')">
+        <input type="hidden" name="email" value="{{ e }}"><button class="link-danger">Remove</button></form></div></td></tr>
+    {% endfor %}
+    {% for e in env_extra %}<tr><td>{{ e }}</td><td><div class="table__actions"><span class="tag">Set in server config</span></div></td></tr>{% endfor %}
+    {% if not secondary and not env_extra %}<tr><td colspan="2" class="f-hint">No secondary admins yet.</td></tr>{% endif %}
+  </tbody></table>
+</div>
+{% endblock %}

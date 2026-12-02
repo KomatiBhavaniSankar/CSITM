@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}{% from "admin/_icons.html" import icon %}
+{% block title %}Media library{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Media library</h1><p>Every image uploaded anywhere in the admin, in one place. You usually don't need this page: each event, research item and page section has its own Upload button. Stored in: {{ storage.describe() }}.</p></div>
+</div>
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<form class="dropzone card" method="post" action="/iimbcsitmpanel/media/upload" enctype="multipart/form-data" id="bulk">
+  <input type="file" name="files" multiple required accept=".png,.jpg,.jpeg,.webp,.gif,.svg">
+  <button class="btn btn--red">{{ icon('upload') }}Upload</button>
+  <span class="f-hint">png, jpg, webp, gif or svg · up to 8 MB each</span>
+</form>
+<div class="media-grid">
+  {% for m in media %}
+  <figure class="media-tile">
+    <a href="{{ ('/uploads/' ~ m) | media }}" target="_blank" rel="noopener"><img src="{{ ('/uploads/' ~ m) | media }}" alt="" loading="lazy"></a>
+    <figcaption>{{ m }}
+      <form method="post" action="/iimbcsitmpanel/media/delete" onsubmit="return confirm('Delete this image? It will be removed from every page, event and gallery that uses it.')">
+        <input type="hidden" name="filename" value="{{ m }}"><button class="link-danger">Delete</button></form>
+    </figcaption>
+  </figure>
+  {% else %}<p class="card table-empty" style="grid-column:1/-1"><strong>No images yet</strong>Upload here, or straight from any editor.</p>{% endfor %}
+</div>
+{% endblock %}

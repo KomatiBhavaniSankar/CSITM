@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}{% from "admin/_icons.html" import icon %}
+{% block title %}Events{% endblock %}{% block view_url %}/events{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Events</h1><p>Each event has its own page with the full description, photos and links. Events move between Upcoming, Happening today and Past on their own, based on today's date.</p></div>
+  <div class="page-head__actions"><a class="btn btn--red" href="/iimbcsitmpanel/events/new">{{ icon('plus') }}Add event</a></div>
+</div>
+<div class="card card--flush">
+  <table class="table">
+    <thead><tr><th style="width:84px"></th><th>Event</th><th class="hide-sm">Dates</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for e in all_events %}
+      <tr>
+        <td>{% if e.image %}<img class="table__thumb" src="{{ e.image | media }}" alt="">{% else %}<span class="table__thumb table__thumb--none">{{ (e.date | dparts).day }}</span>{% endif %}</td>
+        <td><a class="table__title" href="/iimbcsitmpanel/events/{{ e.id }}/edit">{{ e.title }}</a>
+            <span class="table__sub">{{ e.type or 'Event' }}{% if e.images %} · {{ e.images | length }} photo{{ 's' if e.images | length != 1 }}{% endif %}{% if e.highlight %} · <span class="tag tag--tint">Highlight</span>{% endif %}</span></td>
+        <td class="hide-sm">{{ e | drange }}</td>
+        <td>{% if e.status == 'present' %}<span class="tag tag--red">Today</span>{% elif e.status == 'upcoming' %}<span class="tag tag--tint">Upcoming</span>{% else %}<span class="tag">Past</span>{% endif %}</td>
+        <td><div class="table__actions">
+          <a class="btn btn--sm" href="{{ e | event_link }}" target="_blank" rel="noopener" title="View page">{{ icon('eye') }}<span class="hide-sm">View</span></a>
+          <a class="btn btn--sm btn--dark" href="/iimbcsitmpanel/events/{{ e.id }}/edit">Edit</a>
+        </div></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="table-empty"><strong>No events yet</strong>Add the first one and it will appear on the home page and the Events page.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

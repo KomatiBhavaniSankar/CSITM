@@ -1,0 +1,59 @@
+{% extends "admin/base.html" %}{% from "admin/_fields.html" import image_field, gallery_field, rich_editor, links_field, slug_field %}{% from "admin/_icons.html" import icon %}
+{% block title %}{{ r.title or 'New research item' }}{% endblock %}{% block view_url %}{{ (r | research_link) if r.id else '/research' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ 'Edit research item' if r.id else 'Add a research item' }}</h1>
+    <p>The card on the Research page shows the cover and summary; everything else appears on the item's own page.</p></div>
+  {% if r.id %}<div class="page-head__actions"><a class="btn" href="{{ r | research_link }}" target="_blank" rel="noopener">{{ icon('eye') }}View page</a></div>{% endif %}
+</div>
+
+<form method="post" action="/iimbcsitmpanel/research/save" data-track>
+  <input type="hidden" name="id" value="{{ r.id }}">
+  <div class="f-grid f-grid--side">
+    <div>
+      <section class="card f-stack">
+        <label class="f-field">Title<input class="f-input f-input--big" name="title" value="{{ r.title }}" required maxlength="250" data-slug-source placeholder="e.g. Governing digital public infrastructure"></label>
+        {{ slug_field(r.slug, '/research/') }}
+        <label class="f-field">Summary <span class="f-hint">Two or three sentences for the card and the top of the page (up to 600 characters).</span>
+          <textarea class="f-input" name="summary" rows="3" maxlength="600">{{ r.summary }}</textarea></label>
+      </section>
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Full description</h2><span class="card__hint">Abstract, findings, methods, citation, embedded images and links</span></div>
+        {{ rich_editor('body', r.body) }}
+      </section>
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Photo gallery</h2><span class="card__hint">Optional: field visits, workshops, figures</span></div>
+        {{ gallery_field('images', r.images) }}
+      </section>
+      <section class="card">
+        <div class="card__head"><h2 class="card__title">Buttons and links</h2><span class="card__hint">Download PDF, DOI, journal page, dataset, slides…</span></div>
+        {{ links_field(r.links) }}
+      </section>
+    </div>
+    <div>
+      <section class="card f-stack">
+        <h2 class="card__title">Details</h2>
+        <label class="f-field">Type<input class="f-input" name="category" value="{{ r.category }}" list="research-types"></label>
+        <datalist id="research-types">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+        <label class="f-field">Date <span class="f-hint">Publication or start date (optional)</span><input class="f-input" type="date" name="date" value="{{ r.date }}"></label>
+        <label class="f-field">Show the date as<select class="f-input" name="date_precision">{% for val, text in precisions %}<option value="{{ val }}"{{ ' selected' if (r.date_precision or 'day') == val }}>{{ text }}</option>{% endfor %}</select>
+          <span class="f-hint">Month only / Year only: when the exact day isn't known. Pick any day in that month or year above.</span></label>
+        <label class="f-field">People / authors<input class="f-input" name="authors" value="{{ r.authors }}" placeholder="e.g. Prof. A, Prof. B"></label>
+        <label class="f-check"><input type="checkbox" name="featured" value="1" {{ 'checked' if r.featured }}><span><strong>Featured</strong>: show first on the Research page.</span></label>
+      </section>
+      <section class="card f-stack">
+        <h2 class="card__title">Cover image</h2>
+        {{ image_field('image', r.image, 'Used on the card and as the page banner.') }}
+      </section>
+    </div>
+  </div>
+  <div class="form-bar">
+    <button class="btn btn--red" type="submit">{{ icon('check') }}Save</button>
+    <button class="btn" type="submit" name="next" value="view">Save and view page</button>
+    <a class="btn" href="/iimbcsitmpanel/research">Cancel</a>
+    <span class="form-bar__spacer"></span>
+    {% if r.id %}<button class="link-danger" type="submit" form="delete-form">Delete item</button>{% endif %}
+  </div>
+</form>
+{% if r.id %}<form id="delete-form" method="post" action="/iimbcsitmpanel/research/{{ r.id }}/delete" onsubmit="return confirm('Delete this research item and its page? This cannot be undone.')"></form>{% endif %}
+{% endblock %}

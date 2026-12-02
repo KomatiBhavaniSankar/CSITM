@@ -1,0 +1,18 @@
+# Local development: images are saved on disk inside the csitm_data volume.
+#   cp .env.example .env
+#   docker compose up --build
+services:
+  web:
+    build: .
+    image: csitm-website:latest
+    ports: ["8007:8007"]
+    env_file: .env
+    environment:
+      TZ: Asia/Kolkata
+      STORAGE_BACKEND: local
+    volumes:
+      - csitm_data:/data   # content.json, admins.json and uploads/ survive restarts
+    restart: unless-stopped
+
+volumes:
+  csitm_data:

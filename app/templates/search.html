@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero %}
+{% block title %}{{ 'Search: ' ~ q if q else 'Search' }}{% endblock %}
+{% block content %}
+{% call page_hero('Search', '', '', '', 'Search') %}
+  <form class="search-big enter" style="--d: .3s" action="/search" method="get" role="search">
+    <label class="visually-hidden" for="search-q">Search {{ site.short_name }}</label>
+    <input id="search-q" type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Search pages and events" autofocus>
+    <button type="submit">Search</button>
+  </form>
+{% endcall %}
+
+<section class="section">
+  <div class="container search-results">
+    {% if q %}
+      <p class="col-title" role="status">{{ results | length }} result{{ '' if results | length == 1 else 's' }} for “{{ q }}”</p>
+      {% for r in results %}
+      <a class="list-row" href="{{ r.url }}">
+        <span class="list-row__kind">{{ r.kind }}</span>
+        <span class="list-row__title">{{ r.title }}</span>
+        {% if r.snippet %}<span class="list-row__meta">{{ r.snippet }}</span>{% endif %}
+      </a>
+      {% else %}
+      <p class="empty-note">Nothing matched. Try a shorter word, or browse <a href="/research">Research</a> and <a href="/events">Events</a>.</p>
+      {% endfor %}
+    {% else %}
+      <p class="empty-note">Type a word above to search pages and events.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

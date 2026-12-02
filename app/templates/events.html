@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero, event_tile, prose_section, contact_cta with context %}
+{% block title %}{{ page.title or 'Events' }}{% endblock %}
+{% block description %}{{ page.subtitle or ('Seminars, panel discussions, conferences and workshops at ' ~ site.short_name ~ ', IIM Bangalore.') }}{% endblock %}
+{% block content %}
+{{ page_hero(page.title or 'Events', page.subtitle, 'What’s on', page.hero_image, label, full=page.hero_full) }}
+
+<section class="section events-page">
+  <div class="container events-page__inner">
+    <nav class="events-tabs" aria-label="Event lists" data-reveal>
+      {% if ev.present %}<a href="#now">Happening now <span>{{ ev.present | length }}</span></a>{% endif %}
+      <a href="#upcoming">Upcoming <span>{{ ev.upcoming | length }}</span></a>
+      {% for s in page.sections if s.heading %}<a href="#{{ s.heading | slug }}">{{ s.heading.split(':')[0] }}</a>{% endfor %}
+      <a href="#past">Past <span>{{ ev.past | length }}</span></a>
+    </nav>
+
+    {% for key, anchor, heading, empty in [
+        ('present', 'now', 'Happening now', ''),
+        ('upcoming', 'upcoming', 'Upcoming events', 'No upcoming events have been announced yet. New events will appear here as soon as they are announced.')] %}
+    {% if ev[key] or empty %}
+    <div class="events-group" id="{{ anchor }}">
+      <div class="section__head" data-reveal>
+        <h2 class="section-title">{{ heading }}</h2>
+      </div>
+      <div class="events-group__list" data-stagger>
+        {% for e in ev[key] %}{{ event_tile(e) }}{% else %}<p class="empty-note">{{ empty }}</p>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% for s in page.sections %}{{ prose_section(s, loop.index, s.heading | slug) }}{% endfor %}
+
+<section class="section events-page">
+  <div class="container events-page__inner">
+    <div class="events-group events-group--past" id="past">
+      <div class="section__head" data-reveal>
+        <h2 class="section-title">Past events</h2>
+        <span class="section__count">{{ past_count }} event{{ 's' if past_count != 1 }}{% if kind %} · {{ kind }}{% endif %}</span>
+      </div>
+      {% if types | length > 1 %}
+      <nav class="events-tabs events-filter" aria-label="Filter past events by type" data-reveal>
+        <a href="/events#past"{% if not kind %} aria-current="true"{% endif %}>All <span>{{ ev.past | length }}</span></a>
+        {% for t in types %}<a href="/events?type={{ t | urlencode }}#past"{% if t == kind %} aria-current="true"{% endif %}>{{ t }}</a>{% endfor %}
+      </nav>
+      {% endif %}
+      {% for year, items in past_years %}
+      <div class="events-year" id="past-{{ year }}">
+        <h3 class="events-year__title" data-reveal>{{ year }}</h3>
+        <div class="events-group__list" data-stagger>
+          {% for e in items %}{{ event_tile(e) }}{% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <p class="empty-note">No past events{{ ' of this type' if kind }} yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{{ contact_cta() }}
+{% endblock %}

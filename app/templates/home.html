@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% from "_macros.html" import event_card %}
+{% block title %}{{ site.name }}{% endblock %}
+{% block description %}{{ page.overview.lead[:300] }}{% endblock %}
+{% block head %}
+<link rel="preload" as="image" href="{{ (page.hero_image | media) or '/static/assets/video/iimb-campus-poster.jpg' }}">
+{% if page.intro %}
+<link rel="stylesheet" href="/static/css/intro.css">
+<script>
+  /* Opening intro: once per browser session (add ?intro=1 to replay), never with reduced motion */
+  (function () {
+    try {
+      var replay = /[?&]intro=1\b/.test(location.search);
+      if (!replay && sessionStorage.getItem('csitm-intro')) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    } catch (e) { return; }
+    document.documentElement.classList.add('intro-on');
+  })();
+</script>
+<script src="/static/js/intro.js" defer></script>
+{% endif %}
+{% endblock %}
+{% block body_start %}
+{% if page.intro %}
+  <!-- ============ Opening intro ============ -->
+  <div class="intro" id="intro">
+    <div class="intro__curtain intro__curtain--red" aria-hidden="true"></div>
+    <div class="intro__curtain intro__curtain--white" aria-hidden="true">
+      <div class="brand">
+        <img class="brand__emblem" src="/static/assets/intro/iimb-emblem.png" width="661" height="506" alt="">
+        <div class="brand__reveal" id="intro-reveal">
+          <span class="brand__divider"></span>
+          <img class="brand__wordmark" src="/static/assets/intro/iimb-wordmark.png" width="1400" height="301" alt="">
+        </div>
+      </div>
+      <div class="dept">
+        <img class="dept__icon" src="/static/assets/intro/csitm-icon.png" width="232" height="229" alt="">
+        <img class="dept__name" src="/static/assets/intro/csitm-name.png" width="401" height="99" alt="">
+        <img class="dept__full" src="/static/assets/intro/csitm-fullname.png" width="441" height="52" alt="">
+      </div>
+      <div class="intro__bar"><span></span></div>
+    </div>
+    <button class="intro__skip" id="intro-skip" type="button" aria-label="Skip intro animation">Skip</button>
+  </div>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% set poster = (page.hero_image | media) or '/static/assets/video/iimb-campus-poster.jpg' %}
+
+    <!-- ============ Hero: framed, rounded, black-and-white video card ============ -->
+    <div class="hero-frame">
+    <section class="hero hero--framed">
+      <div class="hero__bg" aria-hidden="true" style="background-image:url('{{ poster }}')"></div>
+      {% if page.hero_video %}
+      <video class="hero__video" autoplay muted loop playsinline preload="metadata"
+             poster="{{ poster }}" aria-hidden="true" data-hero-video>
+        <source src="/static/assets/video/iimb-campus.mp4" type="video/mp4">
+      </video>
+      {% endif %}
+      <div class="hero__shade" aria-hidden="true"></div>
+
+      <div class="hero__inner" data-hero-inner>
+        <nav class="breadcrumb enter" aria-label="Breadcrumb">
+          <a href="https://www.iimb.ac.in/">Home</a>
+          <span aria-hidden="true">›</span>
+          <a href="https://www.iimb.ac.in/centres-of-excellence">Centres of Excellence</a>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">{{ site.short_name }}</span>
+        </nav>
+
+        <div class="hero__body">
+          <div class="hero__text">
+            {% if page.hero_label %}<span class="hero__label enter" style="--d: .1s">{{ page.hero_label }}</span>{% endif %}
+            <h1 class="hero__title" data-split-words>{{ page.title }}</h1>
+            {% if page.subtitle %}<p class="hero__lead enter" style="--d: .32s">{{ page.subtitle }}</p>{% endif %}
+
+            <div class="cta-capsule enter" style="--d: .44s">
+              <a class="cta-capsule__main" href="#overview">
+                {{ page.cta_label }}
+                <span class="cta-capsule__orb" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </span>
+              </a>
+              <!-- Reads "Upcoming events" with a count, or "View past events" when nothing is upcoming -->
+              <a class="cta-capsule__alt" href="/events#{{ 'upcoming' if ev.has_upcoming else 'past' }}">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span>{{ 'Upcoming events' if ev.has_upcoming else 'View past events' }}</span>
+                {% if ev.has_upcoming %}<span class="count-badge">{{ ev.upcoming | length }}</span>{% endif %}
+              </a>
+            </div>
+          </div>
+
+          {% if ev.featured %}{% set f = ev.featured %}{% from "_macros.html" import date_block %}
+          <!-- Next upcoming event, or the latest highlight when none is announced -->
+          <a class="hero-event enter enter--side" style="--d: .55s" href="{{ f | event_link }}">
+            <span class="label">{{ 'Next event' if ev.has_upcoming else 'Latest highlight' }}</span>
+            <span class="hero-event__row">
+              {{ date_block(f) }}
+              <span class="hero-event__info">
+                <span class="hero-event__title">{{ f.title }}</span>
+                <span class="hero-event__meta">{{ f | drange }}</span>
+              </span>
+            </span>
+            <span class="hero-event__more">View all events</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if page.hero_video %}
+      <button class="video-toggle" type="button" aria-pressed="false" data-video-toggle>
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span class="video-toggle__text" data-video-label>Pause video</span>
+      </button>
+      {% endif %}
+
+      <a class="scroll-cue" href="#overview" aria-label="Scroll to the overview">
+        Scroll
+        <svg class="scroll-cue__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </a>
+    </section>
+    </div>
+
+    <!-- ============ Overview ============ -->
+    {% set ov = page.overview %}
+    <section class="overview" id="overview">
+      <div class="overview__inner">
+        {% if ov.label %}<span class="label" data-reveal="down">{{ ov.label }}</span>{% endif %}
+        <h2 class="overview__title" data-reveal="down" style="--d: .1s">{{ ov.title }}</h2>
+        <span class="overview__rule" data-reveal="down" aria-hidden="true" style="--d: .2s"></span>
+        {% if ov.lead %}<p class="overview__lead" data-reveal="down" style="--d: .3s">{{ ov.lead }}</p>{% endif %}
+        {% if ov.text %}<p class="overview__text" data-reveal="down" style="--d: .4s">{{ ov.text }}</p>{% endif %}
+
+        {% if ov.steps %}
+        <ol class="steps">
+          {% for s in ov.steps %}
+          <li class="steps__item" data-reveal="down" style="--d: {{ '%.2f' | format(0.5 + loop.index0 * 0.15) }}s">
+            <span class="steps__num">{{ loop.index }}</span>
+            <div>
+              <h3 class="steps__title">{{ s.title }}</h3>
+              <p>{{ s.body }}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- ============ Focus areas ============ -->
+    {% set cols = page.focus['items'] | focus_cols %}
+    {% if cols %}
+    <section class="focus">
+      <div class="container focus__inner">
+        <div class="focus__intro" data-reveal>
+          {% if page.focus.label %}<span class="label">{{ page.focus.label }}</span>{% endif %}
+          <h2 class="section-title">{{ page.focus.title }}</h2>
+        </div>
+        <div class="focus__cols">
+          {% for col in cols %}
+          <ul class="focus__list" data-stagger>
+            {% for item in col %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- ============ Events ============ -->
+    <section class="section">
+      <div class="container">
+        <div class="section__head" data-reveal>
+          <h2 class="section-title">{{ page.events_title }}</h2>
+          <a class="more-link" href="/events">View all events</a>
+        </div>
+
+        <div class="events">
+          <div class="events__col">
+            <h3 class="col-title" data-reveal>{{ 'Coming up' if ev.has_upcoming else 'Latest highlight' }}</h3>
+            <div class="events__list" data-stagger>
+              {% for e in ev.column %}{{ event_card(e) }}{% endfor %}
+            </div>
+            {% if not ev.has_upcoming %}<p class="events__note">New events will appear here as soon as they are announced.</p>{% endif %}
+          </div>
+
+          {% if ev.recent %}
+          <div class="events__col events__col--wide" data-stagger>
+            <h3 class="col-title">{{ page.recent_title }}</h3>
+            {% for r in ev.recent %}
+            <a class="list-row" href="{{ (r.url | safe_url) or '/events#past' }}">
+              {% if r.kind %}<span class="list-row__kind">{{ r.kind }}</span>{% endif %}
+              <span class="list-row__title">{{ r.title }}</span>
+              {% if r.meta %}<span class="list-row__meta">{{ r.meta }}</span>{% endif %}
+            </a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+{% endblock %}

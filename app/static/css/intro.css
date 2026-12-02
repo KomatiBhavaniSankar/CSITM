@@ -1,0 +1,122 @@
+/* ==========================================================================
+   Opening intro (home page): IIMB emblem → IIMB wordmark → CSITM logo,
+   then the white and red curtains lift to reveal the site.
+   Shown once per browser session. Hidden unless the inline script in the
+   page <head> adds .intro-on, so it never blocks the page without JS.
+   ========================================================================== */
+.intro {
+  --intro-red: #1B2A4A;
+  --intro-ink: #0F1B33;
+  --logo-h: min(150px, 12.5vw);              /* IIMB logo height, scales with width */
+  --dept-h: min(190px, 30vw, 26vh);          /* CSITM icon height */
+  --i-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --i-ease-inout: cubic-bezier(0.76, 0, 0.24, 1);
+
+  display: none;
+  position: fixed; inset: 0; z-index: 1000;
+  font-family: "Helvetica Neue", Arial, sans-serif; color: var(--intro-ink);
+}
+.intro-on .intro { display: block; }
+html.intro-on, html.intro-on body { overflow: hidden; }
+
+/* Hold the hero's own entrance animations until the curtain lifts */
+.intro-on .enter,
+.intro-on .hero__title.is-split > .word > span,
+.intro-on .hero__video { animation-play-state: paused; }
+
+/* the site sets img { max-width: 100% }; the reveal box starts at 0 width, so lift that cap here */
+.intro img { display: block; max-width: none; }
+
+.intro__curtain { position: absolute; inset: 0; will-change: transform; }
+.intro__curtain--red { background: var(--intro-red); }
+.intro__curtain--white { background: #fff; display: flex; align-items: center; justify-content: center; }
+
+/* --- Scene 1: IIMB logo. The group stays centred; as the reveal widens the emblem moves left --- */
+.intro .brand {
+  display: flex; align-items: center; height: var(--logo-h);
+  transition: opacity .25s ease, transform .3125s var(--i-ease-inout);
+}
+.intro .brand__emblem {
+  height: 100%; width: auto; flex-shrink: 0;
+  opacity: 0; transform: scale(.6) rotate(-12deg);
+  transition: opacity .3125s ease, transform .375s var(--i-ease-out);
+}
+.intro .brand__reveal {
+  display: flex; align-items: center; height: 100%;
+  width: 0;                                   /* JS animates this to full width */
+  overflow: hidden; transition: width .5s var(--i-ease-inout);
+}
+.intro .brand__divider {
+  flex-shrink: 0; width: 2px; height: 95%; margin: 0 calc(var(--logo-h) * .22);
+  background: var(--intro-red); transform: scaleY(0); transition: transform .225s var(--i-ease-out);
+}
+.intro .brand__wordmark {
+  height: 100%; width: auto; flex-shrink: 0;
+  clip-path: inset(0 100% 0 0);               /* hidden: wiped in from the left */
+  transition: clip-path .5s var(--i-ease-inout);
+}
+
+/* --- Scene 2: CSITM logo --- */
+.intro .dept {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(var(--dept-h) * .08);
+}
+.intro .dept__icon {
+  height: var(--dept-h); width: auto;
+  clip-path: circle(0% at 50% 100%); transform: scale(.9);
+  transition: clip-path .375s var(--i-ease-out), transform .375s var(--i-ease-out);
+}
+.intro .dept__name, .intro .dept__full {
+  width: auto; opacity: 0; transform: translateY(24px);
+  transition: opacity .25s ease, transform .3125s var(--i-ease-out);
+}
+.intro .dept__name { height: calc(var(--dept-h) * .42); margin-top: calc(var(--dept-h) * .04); }
+.intro .dept__full { height: calc(var(--dept-h) * .22); }
+
+/* thin loading bar */
+.intro__bar {
+  position: absolute; left: 50%; bottom: 12vh; width: min(220px, 40vw); height: 2px;
+  background: rgba(0, 0, 0, .08); transform: translateX(-50%); overflow: hidden;
+}
+.intro__bar span {
+  display: block; width: 100%; height: 100%; background: var(--intro-red);
+  transform: scaleX(0); transform-origin: left; transition: transform 2.5s linear;
+}
+
+.intro__skip {
+  position: absolute; right: 24px; bottom: 24px; z-index: 2;
+  padding: 8px 16px; border: 1px solid rgba(0, 0, 0, .2); border-radius: 999px;
+  background: none; color: var(--intro-ink); cursor: pointer;
+  font: inherit; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  transition: opacity .375s, border-color .25s, color .25s;
+}
+.intro__skip:hover, .intro__skip:focus-visible { border-color: var(--intro-red); color: var(--intro-red); }
+.intro__skip:focus-visible { outline: 2px solid var(--intro-red); outline-offset: 3px; }
+
+/* ---------- animation states (classes added by intro.js) ---------- */
+.intro.s1 .brand__emblem   { opacity: 1; transform: none; }
+.intro.s1 .intro__bar span { transform: scaleX(1); }
+
+.intro.s2 .brand__divider  { transform: scaleY(1); transition-delay: .125s; }
+.intro.s2 .brand__wordmark { clip-path: inset(0 0 0 0); transition-delay: .0875s; }
+
+.intro.s3 .brand { opacity: 0; transform: translateY(-60px) scale(.92); }    /* IIMB logo rises and fades */
+
+.intro.s4 .dept__icon { clip-path: circle(150% at 50% 100%); transform: none; } /* CSITM grows from the trunk */
+
+.intro.s5 .dept__name, .intro.s5 .dept__full { opacity: 1; transform: none; }
+.intro.s5 .dept__full { transition-delay: .0875s; }
+
+.intro.s6 .intro__bar, .intro.s6 .intro__skip { opacity: 0; transition: opacity .15s; }
+
+/* the window goes up: white first, red follows a beat later */
+.intro.s7 .intro__curtain--white { transform: translateY(-100%); transition: transform .375s var(--i-ease-inout); }
+.intro.s7 .intro__curtain--red   { transform: translateY(-100%); transition: transform .375s var(--i-ease-inout) .05s; }
+.intro.s7 { pointer-events: none; }
+
+.intro.done { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none !important; }
+}

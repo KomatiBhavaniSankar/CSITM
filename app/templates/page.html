@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero, prose_section, people_grid, contact_cta with context %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block description %}{{ page.subtitle or site.tagline }}{% endblock %}
+{% block content %}
+{{ page_hero(page.title, page.subtitle, label, page.hero_image, label, full=page.hero_full) }}
+
+{% set people = page.people or [] %}
+{% set shift = 1 if people else 0 %}
+{% for s in page.sections %}
+{{ prose_section(s, loop.index + (shift if loop.index > 1 else 0)) }}
+{% if loop.first and people %}{{ people_grid(people, 2) }}{% endif %}
+{% else %}
+{% if people %}{{ people_grid(people, 1) }}{% else %}
+<section class="section"><div class="container"><p class="empty-note">Content for this page is coming soon.</p></div></section>
+{% endif %}
+{% endfor %}
+{{ contact_cta() }}
+{% endblock %}

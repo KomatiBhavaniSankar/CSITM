@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Sign in{% endblock %} | CSITM Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="/static/assets/img/csitm-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="adm">
+<div class="auth">
+  <section class="auth__visual" aria-hidden="true">
+    <span class="auth__label">Centre of Excellence</span>
+    <h2>{{ site.name }}</h2>
+    <p>Content manager for the {{ site.short_name }} website: pages, events, photos and footer details.</p>
+  </section>
+  <main class="auth__panel">
+    <div class="auth__logos">
+      <img src="/static/assets/img/csitm-logo.png" alt="CSITM"><span aria-hidden="true"></span><img src="/static/assets/img/iimb-logo.png" alt="IIM Bangalore">
+    </div>
+    {% block content %}{% endblock %}
+    <div class="auth__links">
+      {% block links %}{% endblock %}
+      <a href="/">← Back to website</a>
+    </div>
+    <p class="auth__foot">© {{ year }} {{ site.short_name }}, {{ site.institute or 'Indian Institute of Management Bangalore' }}</p>
+  </main>
+</div>
+</body></html>

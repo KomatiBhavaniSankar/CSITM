@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_hero, research_card, gallery, link_buttons %}
+{% block title %}{{ r.title }}{% endblock %}
+{% block description %}{{ (r.summary or (r.body | plain) or r.title)[:300] }}{% endblock %}
+{% block content %}
+{{ page_hero(r.title, r.summary, r.category or 'Research', r.image, r.title, ('Research', '/research')) }}
+
+<section class="section detail">
+  <div class="container detail__grid">
+    <article class="detail__main" data-reveal>
+      {% if r.body %}<div class="rich">{{ r.body | rich }}</div>
+      {% elif not r.summary %}<p class="empty-note">More details will be added soon.</p>{% endif %}
+      {% if r.images %}
+      <h2 class="detail__h2">Photos</h2>
+      {{ gallery(r.images, r.title) }}
+      {% endif %}
+    </article>
+
+    <aside class="detail__side" data-reveal style="--d: .1s">
+      <div class="info-card">
+        <dl class="info-card__rows info-card__rows--top">
+          <div><dt>Type</dt><dd>{{ r.category or 'Project' }}</dd></div>
+          {% if r.date %}<div><dt>{{ 'Year' if r.date_precision == 'year' else 'Date' }}</dt><dd>{{ r | dlabel }}</dd></div>{% endif %}
+          {% if r.authors %}<div><dt>People</dt><dd>{{ r.authors }}</dd></div>{% endif %}
+        </dl>
+        {% if r.links %}<div class="info-card__actions">{{ link_buttons(r.links) }}</div>{% endif %}
+      </div>
+      <a class="more-link detail__back" href="/research">All research</a>
+    </aside>
+  </div>
+</section>
+
+{% if related %}
+<section class="section detail-more">
+  <div class="container">
+    <div class="section__head" data-reveal><h2 class="section-title">More research</h2><a class="more-link" href="/research#work">View all</a></div>
+    <div class="research-grid" data-stagger>{% for x in related %}{{ research_card(x) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

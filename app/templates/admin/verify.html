@@ -1,0 +1,15 @@
+{% extends "admin/auth_base.html" %}
+{% block title %}Verify{% endblock %}
+{% block content %}
+<h1>Verify it's you</h1>
+<div class="auth__rule" aria-hidden="true"></div>
+<p class="auth__lead">Enter the 6-digit code from the sign-in email.</p>
+{% if error %}<p class="auth__msg auth__msg--err" role="alert">{{ error }}</p>{% endif %}
+<form method="post">
+  <label>One-time code
+    <input class="auth__input auth__otp" name="otp" required autofocus inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></label>
+  <button class="auth__btn" type="submit">Sign in
+    <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+</form>
+{% endblock %}
+{% block links %}<a href="/iimbcsitmpanel">Start over</a>{% endblock %}

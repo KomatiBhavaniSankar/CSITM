@@ -1,0 +1,26 @@
+# Production: images are uploaded to Amazon S3; text content stays in the csitm_data volume.
+#   cp .env.example .env        # fill in SECRET_KEY, admin/SMTP, APP_BASE_URL and the S3_* values
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Put Nginx / Caddy / a load balancer with HTTPS in front of port 8007.
+services:
+  web:
+    build: .
+    image: csitm-website:latest
+    ports: ["8007:8007"]
+    env_file: .env
+    environment:
+      TZ: Asia/Kolkata
+      STORAGE_BACKEND: s3
+      # Secure (HTTPS-only) admin session cookie. Set HTTPS_ONLY=0 in .env only for a plain-HTTP trial.
+      HTTPS_ONLY: ${HTTPS_ONLY:-1}
+      S3_BUCKET: ${S3_BUCKET:?Set S3_BUCKET in .env}
+      S3_REGION: ${S3_REGION:-ap-south-1}
+    volumes:
+      - csitm_data:/data   # content.json + admins.json (images live in S3)
+    restart: always
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  csitm_data:
