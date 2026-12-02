@@ -1,4 +1,4 @@
-import hashlib, json, logging, os, re, secrets, smtplib, threading, time, uuid
+import hashlib, json, logging, os, re, secrets, smtplib, socket, ssl, threading, time, urllib.request, uuid
 from email.message import EmailMessage
 from datetime import date, datetime, timedelta
 from urllib.parse import quote_plus
@@ -29,6 +29,8 @@ SMTP_HOST = os.getenv("ALERT_SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("ALERT_SMTP_PORT", "587"))
 SMTP_USER = os.getenv("ALERT_SMTP_USER", "")
 SMTP_PASSWORD = os.getenv("ALERT_SMTP_PASSWORD", "").replace(" ", "")
+MAIL_FROM = os.getenv("ALERT_MAIL_FROM", "") or SMTP_USER   # verified sender (needed for Brevo etc.)
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")              # optional: send over HTTPS (port 443) instead of SMTP
 OTP_TTL = int(os.getenv("OTP_TTL_MINUTES", "10")) * 60
 OTP_MAX_TRIES = 5
 RESEND_GAP = 60  # seconds between login emails for one address
@@ -357,12 +359,12 @@ def send_login_email(to: str, link: str, otp: str) -> None:
     mins = OTP_TTL // 60
     if os.getenv("DEV_PRINT_OTP") == "1":
         print(f"[DEV] login for {to}: link={link} otp={otp}", flush=True)
-    if not (SMTP_USER and SMTP_PASSWORD):
-        log.error("SMTP not configured (ALERT_SMTP_USER / ALERT_SMTP_PASSWORD); login email not sent")
+    if not BREVO_API_KEY and not (SMTP_USER and SMTP_PASSWORD):
+        log.error("Email not configured (set BREVO_API_KEY, or ALERT_SMTP_USER / ALERT_SMTP_PASSWORD); login email not sent")
         return
     msg = EmailMessage()
     msg["Subject"] = "CSITM admin sign-in"
-    msg["From"] = f"CSITM Admin <{SMTP_USER}>"
+    msg["From"] = f"CSITM Admin <{MAIL_FROM}>"
     msg["To"] = to
     msg.set_content(f"Your CSITM admin one-time code is {otp}\n\nOpen this link and enter the code to sign in:\n{link}\n\n"
                     f"The code and link expire in {mins} minutes. If you did not ask for this, ignore this email.")
@@ -374,12 +376,53 @@ def send_login_email(to: str, link: str, otp: str) -> None:
 <p style="color:#555;font-size:13px">The code and link expire in {mins} minutes.
 If you did not ask for this, ignore this email.</p></div>""", subtype="html")
     try:
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20) as srv:
-            srv.starttls()
-            srv.login(SMTP_USER, SMTP_PASSWORD)
-            srv.send_message(msg)
+        if BREVO_API_KEY:
+            _send_via_brevo_api(msg)
+        else:
+            _send_via_smtp(msg)
+        log.info("Login email sent to %s", to)
     except Exception:
         log.exception("Could not send login email")
+
+
+class _SMTPv4(smtplib.SMTP):
+    """SMTP over IPv4 only: some hosts (e.g. Render) have no IPv6 route -> 'Network is unreachable'."""
+    def _get_socket(self, host, port, timeout):
+        infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+        return socket.create_connection(infos[0][4], timeout, self.source_address)
+
+
+def _send_via_smtp(msg: EmailMessage) -> None:
+    if SMTP_PORT == 465:
+        ctx = ssl.create_default_context()
+        with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=20, context=ctx) as srv:
+            srv.login(SMTP_USER, SMTP_PASSWORD)
+            srv.send_message(msg)
+    else:
+        with _SMTPv4(SMTP_HOST, SMTP_PORT, timeout=20) as srv:
+            srv.starttls(context=ssl.create_default_context())
+            srv.login(SMTP_USER, SMTP_PASSWORD)
+            srv.send_message(msg)
+
+
+def _send_via_brevo_api(msg: EmailMessage) -> None:
+    body = msg.get_body(preferencelist=("html",))
+    text = msg.get_body(preferencelist=("plain",))
+    payload = {
+        "sender": {"name": "CSITM Admin", "email": MAIL_FROM},
+        "to": [{"email": msg["To"]}],
+        "subject": msg["Subject"],
+        "htmlContent": body.get_content() if body else "",
+        "textContent": text.get_content() if text else "",
+    }
+    req = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(payload).encode(),
+        headers={"api-key": BREVO_API_KEY, "accept": "application/json", "content-type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=20) as r:
+        r.read()
 
 
 def _purge() -> None:
